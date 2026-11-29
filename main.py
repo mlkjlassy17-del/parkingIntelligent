@@ -89,13 +89,6 @@ style.map(
     foreground=[("selected", BLANC)]
 )
 
-style.configure(
-    "Horizontal.TProgressbar",
-    troughcolor=NOIR3,
-    background=VERT,
-    thickness=13
-)
-
 
 # =====================================
 # DATABASE
@@ -170,20 +163,12 @@ def actualiser_statistiques():
             else:
                 sorties += 1
 
-    places_libres = max(0, CAPACITE - presents)
-
     label_total.config(text=str(total))
     label_presents.config(text=str(presents))
     label_sorties.config(text=str(sorties))
-    label_libres.config(text=str(places_libres))
-
-    pourcentage = (presents / CAPACITE) * 100
-
-    label_occupation.config(
-        text=f"Occupation : {pourcentage:.1f}% ({presents}/{CAPACITE})"
+    label_libres.config(
+        text=str(max(0, CAPACITE - presents))
     )
-
-    barre_occupation["value"] = pourcentage
 
 
 # =====================================
@@ -724,45 +709,6 @@ gauche.pack(
 gauche.pack_propagate(False)
 
 
-# OCCUPATION
-
-tk.Label(
-    gauche,
-    text="OCCUPATION DU PARKING",
-    bg=NOIR,
-    fg=BLANC,
-    font=("Arial", 13, "bold")
-).pack(anchor="w", pady=10)
-
-tk.Label(
-    gauche,
-    text="Capacité maximale : 20 places",
-    bg=NOIR,
-    fg=TEXTE,
-    font=("Arial", 10)
-).pack(anchor="w")
-
-label_occupation = tk.Label(
-    gauche,
-    text="Occupation : 0%",
-    bg=NOIR,
-    fg=BLEU2,
-    font=("Arial", 11, "bold")
-)
-
-label_occupation.pack(anchor="w", pady=8)
-
-barre_occupation = ttk.Progressbar(
-    gauche,
-    maximum=100,
-    length=420,
-    mode="determinate",
-    style="Horizontal.TProgressbar"
-)
-
-barre_occupation.pack(fill="x", pady=5)
-
-
 # =====================================
 # GESTION MANUELLE
 # =====================================
@@ -1056,6 +1002,7 @@ else:
 
 
 root.mainloop()
+
 
 
 
