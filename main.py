@@ -1,7 +1,7 @@
+
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import cv2
-import os
 from datetime import datetime
 from PIL import Image, ImageTk
 
@@ -18,15 +18,25 @@ root = tk.Tk()
 root.title("PARKING INTELLIGENT")
 root.geometry("1350x900")
 root.minsize(1100, 750)
-root.configure(bg="#eef1f6")
 
-BLEU = "#172b55"
-BLEU2 = "#24477c"
-VERT = "#198754"
-ROUGE = "#dc3545"
-ORANGE = "#c66a27"
-GRIS = "#eef1f6"
-BLANC = "#ffffff"
+# THEME BLACK
+NOIR = "#080808"
+NOIR2 = "#151515"
+NOIR3 = "#202020"
+BLANC = "#FFFFFF"
+TEXTE = "#CFCFCF"
+
+# NOUVELLES COULEURS
+BLEU = "#6366F1"
+BLEU2 = "#0891B2"
+VERT = "#D946EF"
+ROUGE = "#E879A9"
+ORANGE = "#D97706"
+VIOLET = "#8B5CF6"
+
+GRIS = NOIR
+
+root.configure(bg=NOIR)
 
 CAPACITE = 20
 
@@ -57,28 +67,38 @@ style.theme_use("clam")
 
 style.configure(
     "Treeview",
-    background="white",
-    foreground="#222222",
-    rowheight=30,
-    fieldbackground="white",
-    font=("Arial", 10)
+    background=NOIR2,
+    foreground=BLANC,
+    rowheight=32,
+    fieldbackground=NOIR2,
+    font=("Arial", 10),
+    borderwidth=0
 )
 
 style.configure(
     "Treeview.Heading",
-    background=BLEU2,
-    foreground="white",
-    font=("Arial", 10, "bold")
+    background="#292929",
+    foreground="#00D6B0",
+    font=("Arial", 10, "bold"),
+    padding=8
 )
 
 style.map(
     "Treeview",
-    background=[("selected", "#cbdaf0")]
+    background=[("selected", "#344B60")],
+    foreground=[("selected", BLANC)]
+)
+
+style.configure(
+    "Horizontal.TProgressbar",
+    troughcolor=NOIR3,
+    background=VERT,
+    thickness=13
 )
 
 
 # =====================================
-# FONCTIONS DATABASE
+# DATABASE
 # =====================================
 
 def obtenir_voitures():
@@ -102,16 +122,10 @@ def convertir_date(date):
         return date
 
     try:
-        return datetime.strptime(
-            str(date),
-            "%Y-%m-%d %H:%M:%S"
-        )
+        return datetime.strptime(str(date), "%Y-%m-%d %H:%M:%S")
     except:
         try:
-            return datetime.strptime(
-                str(date),
-                "%Y-%m-%d"
-            )
+            return datetime.strptime(str(date), "%Y-%m-%d")
         except:
             return None
 
@@ -151,9 +165,7 @@ def actualiser_statistiques():
 
         if len(voiture) >= 4:
 
-            date_sortie = voiture[3]
-
-            if date_sortie is None:
+            if voiture[3] is None:
                 presents += 1
             else:
                 sorties += 1
@@ -168,7 +180,7 @@ def actualiser_statistiques():
     pourcentage = (presents / CAPACITE) * 100
 
     label_occupation.config(
-        text=f"Occupation : {pourcentage:.1f}%  ({presents}/{CAPACITE})"
+        text=f"Occupation : {pourcentage:.1f}% ({presents}/{CAPACITE})"
     )
 
     barre_occupation["value"] = pourcentage
@@ -197,10 +209,7 @@ def actualiser_historique():
 
         duree = calculer_duree(entree, sortie)
 
-        if sortie is None:
-            statut = "Présent"
-        else:
-            statut = "Sorti"
+        statut = "Présent" if sortie is None else "Sorti"
 
         tableau.insert(
             "",
@@ -245,10 +254,7 @@ def rechercher_voiture():
             entree = voiture[2]
             sortie = voiture[3]
 
-            if sortie is None:
-                statut = "Présent"
-            else:
-                statut = "Sorti"
+            statut = "Présent" if sortie is None else "Sorti"
 
             tableau.insert(
                 "",
@@ -265,7 +271,7 @@ def rechercher_voiture():
 
 
 # =====================================
-# ENREGISTREMENT ENTREE
+# ENTREE
 # =====================================
 
 def enregistrer_entree():
@@ -273,17 +279,11 @@ def enregistrer_entree():
     plaque = entry_plaque.get().strip()
 
     if not plaque:
-        messagebox.showwarning(
-            "Attention",
-            "Entrez un matricule."
-        )
+        messagebox.showwarning("Attention", "Entrez un matricule.")
         return
 
     if not DB_OK:
-        messagebox.showerror(
-            "Database",
-            "Connexion impossible."
-        )
+        messagebox.showerror("Database", "Connexion impossible.")
         return
 
     try:
@@ -312,7 +312,7 @@ def enregistrer_entree():
 
 
 # =====================================
-# ENREGISTREMENT SORTIE
+# SORTIE
 # =====================================
 
 def enregistrer_sortie():
@@ -320,17 +320,11 @@ def enregistrer_sortie():
     plaque = entry_plaque.get().strip()
 
     if not plaque:
-        messagebox.showwarning(
-            "Attention",
-            "Entrez un matricule."
-        )
+        messagebox.showwarning("Attention", "Entrez un matricule.")
         return
 
     if not DB_OK:
-        messagebox.showerror(
-            "Database",
-            "Connexion impossible."
-        )
+        messagebox.showerror("Database", "Connexion impossible.")
         return
 
     try:
@@ -426,7 +420,6 @@ def afficher_camera():
         )
 
         image_pil = Image.fromarray(image_rgb)
-
         image_pil.thumbnail((700, 340))
 
         photo_camera = ImageTk.PhotoImage(image_pil)
@@ -503,10 +496,7 @@ def capturer_plaque():
 
     except Exception as e:
 
-        messagebox.showerror(
-            "Erreur OCR",
-            str(e)
-        )
+        messagebox.showerror("Erreur OCR", str(e))
         return
 
     if not plaque:
@@ -519,7 +509,6 @@ def capturer_plaque():
 
     plaque = str(plaque).strip()
 
-    # Refuser les symboles seuls
     if not any(c.isdigit() for c in plaque):
 
         messagebox.showwarning(
@@ -576,10 +565,7 @@ def detecter_image():
 
     except Exception as e:
 
-        messagebox.showerror(
-            "Erreur",
-            str(e)
-        )
+        messagebox.showerror("Erreur", str(e))
         return
 
     image_rgb = cv2.cvtColor(
@@ -606,33 +592,49 @@ def detecter_image():
 
 
 # =====================================
-# INTERFACE
+# STYLE BOUTONS
 # =====================================
 
+def creer_bouton(parent, texte, commande, couleur):
+
+    return tk.Button(
+        parent,
+        text=texte,
+        command=commande,
+        bg=couleur,
+        fg=BLANC,
+        activebackground="#444444",
+        activeforeground=BLANC,
+        font=("Arial", 10, "bold"),
+        relief="flat",
+        bd=0,
+        cursor="hand2",
+        pady=9
+    )
+
+
+# =====================================
 # HEADER
+# =====================================
 
-header = tk.Frame(
-    root,
-    bg=BLEU,
-    height=65
-)
-
+header = tk.Frame(root, bg=NOIR, height=65)
 header.pack(fill="x")
+header.pack_propagate(False)
 
 tk.Label(
     header,
     text="PARKING INTELLIGENT",
     font=("Arial", 21, "bold"),
-    bg=BLEU,
-    fg="white"
+    bg=NOIR,
+    fg=BLANC
 ).pack(side="left", padx=25, pady=15)
 
 tk.Label(
     header,
     text="● ADMINISTRATEUR CONNECTÉ",
     font=("Arial", 10, "bold"),
-    bg=BLEU,
-    fg="#50d890"
+    bg=NOIR,
+    fg="#00D6A0"
 ).pack(side="left", padx=20)
 
 
@@ -640,7 +642,7 @@ tk.Label(
 # CARTES STATISTIQUES
 # =====================================
 
-cadre_stats = tk.Frame(root, bg=GRIS)
+cadre_stats = tk.Frame(root, bg=NOIR)
 cadre_stats.pack(fill="x", padx=15, pady=12)
 
 
@@ -648,9 +650,11 @@ def creer_carte(parent, titre, couleur):
 
     cadre = tk.Frame(
         parent,
-        bg=BLANC,
-        bd=1,
-        relief="solid"
+        bg=NOIR2,
+        bd=0,
+        relief="flat",
+        highlightbackground=NOIR3,
+        highlightthickness=1
     )
 
     cadre.pack(
@@ -663,15 +667,15 @@ def creer_carte(parent, titre, couleur):
     tk.Label(
         cadre,
         text=titre,
-        bg=BLANC,
-        fg="#555555",
+        bg=NOIR2,
+        fg=TEXTE,
         font=("Arial", 10, "bold")
     ).pack(pady=(12, 4))
 
     valeur = tk.Label(
         cadre,
         text="0",
-        bg=BLANC,
+        bg=NOIR2,
         fg=couleur,
         font=("Arial", 25, "bold")
     )
@@ -681,36 +685,18 @@ def creer_carte(parent, titre, couleur):
     return valeur
 
 
-label_total = creer_carte(
-    cadre_stats,
-    "TOTAL HISTORIQUE",
-    BLEU
-)
-
-label_presents = creer_carte(
-    cadre_stats,
-    "VÉHICULES PRÉSENTS",
-    VERT
-)
-
-label_sorties = creer_carte(
-    cadre_stats,
-    "VÉHICULES SORTIS",
-    ROUGE
-)
-
-label_libres = creer_carte(
-    cadre_stats,
-    "PLACES LIBRES",
-    BLEU2
-)
+label_total = creer_carte(cadre_stats, "TOTAL HISTORIQUE", BLEU)
+label_presents = creer_carte(cadre_stats, "VÉHICULES PRÉSENTS", VERT)
+label_sorties = creer_carte(cadre_stats, "VÉHICULES SORTIS", ROUGE)
+label_libres = creer_carte(cadre_stats, "PLACES LIBRES", BLEU2)
 
 
 # =====================================
 # PARTIE CENTRALE
 # =====================================
 
-cadre_central = tk.Frame(root, bg=GRIS)
+cadre_central = tk.Frame(root, bg=NOIR)
+
 cadre_central.pack(
     fill="both",
     expand=True,
@@ -725,7 +711,7 @@ cadre_central.pack(
 
 gauche = tk.Frame(
     cadre_central,
-    bg=GRIS,
+    bg=NOIR,
     width=450
 )
 
@@ -743,23 +729,24 @@ gauche.pack_propagate(False)
 tk.Label(
     gauche,
     text="OCCUPATION DU PARKING",
-    bg=GRIS,
-    fg=BLEU,
+    bg=NOIR,
+    fg=BLANC,
     font=("Arial", 13, "bold")
 ).pack(anchor="w", pady=10)
 
 tk.Label(
     gauche,
     text="Capacité maximale : 20 places",
-    bg=GRIS,
+    bg=NOIR,
+    fg=TEXTE,
     font=("Arial", 10)
 ).pack(anchor="w")
 
 label_occupation = tk.Label(
     gauche,
     text="Occupation : 0%",
-    bg=GRIS,
-    fg=BLEU,
+    bg=NOIR,
+    fg=BLEU2,
     font=("Arial", 11, "bold")
 )
 
@@ -769,128 +756,115 @@ barre_occupation = ttk.Progressbar(
     gauche,
     maximum=100,
     length=420,
-    mode="determinate"
+    mode="determinate",
+    style="Horizontal.TProgressbar"
 )
 
 barre_occupation.pack(fill="x", pady=5)
 
 
+# =====================================
 # GESTION MANUELLE
+# =====================================
 
 tk.Label(
     gauche,
     text="GESTION MANUELLE ET RECHERCHE",
-    bg=GRIS,
-    fg=BLEU,
+    bg=NOIR,
+    fg=BLANC,
     font=("Arial", 13, "bold")
 ).pack(anchor="w", pady=(25, 10))
 
 tk.Label(
     gauche,
     text="Matricule",
-    bg=GRIS,
+    bg=NOIR,
+    fg=TEXTE,
     font=("Arial", 10, "bold")
 ).pack(anchor="w")
 
 entry_plaque = tk.Entry(
     gauche,
     font=("Arial", 13),
-    width=40
+    width=40,
+    bg=NOIR2,
+    fg=BLANC,
+    insertbackground=BLANC,
+    relief="flat",
+    highlightbackground=NOIR3,
+    highlightthickness=1
 )
 
-entry_plaque.pack(fill="x", pady=5)
+entry_plaque.pack(fill="x", pady=5, ipady=7)
 
 
-btn_entree = tk.Button(
+creer_bouton(
     gauche,
-    text="ENREGISTRER ENTRÉE",
-    command=enregistrer_entree,
-    bg=VERT,
-    fg="white",
-    font=("Arial", 10, "bold"),
-    pady=8
-)
+    "ENREGISTRER ENTRÉE",
+    enregistrer_entree,
+    VERT
+).pack(fill="x", pady=4)
 
-btn_entree.pack(fill="x", pady=3)
-
-
-btn_sortie = tk.Button(
+creer_bouton(
     gauche,
-    text="ENREGISTRER SORTIE",
-    command=enregistrer_sortie,
-    bg=ORANGE,
-    fg="white",
-    font=("Arial", 10, "bold"),
-    pady=8
-)
+    "ENREGISTRER SORTIE",
+    enregistrer_sortie,
+    ROUGE
+).pack(fill="x", pady=4)
 
-btn_sortie.pack(fill="x", pady=3)
-
-
-btn_image = tk.Button(
+creer_bouton(
     gauche,
-    text="DÉTECTER UNE IMAGE",
-    command=detecter_image,
-    bg=BLEU2,
-    fg="white",
-    font=("Arial", 10, "bold"),
-    pady=8
-)
-
-btn_image.pack(fill="x", pady=3)
+    "DÉTECTER UNE IMAGE",
+    detecter_image,
+    BLEU2
+).pack(fill="x", pady=4)
 
 
+# =====================================
 # RECHERCHE
+# =====================================
 
 tk.Label(
     gauche,
     text="Recherche matricule",
-    bg=GRIS,
+    bg=NOIR,
+    fg=TEXTE,
     font=("Arial", 10, "bold")
 ).pack(anchor="w", pady=(20, 5))
 
 entry_recherche = tk.Entry(
     gauche,
-    font=("Arial", 12)
+    font=("Arial", 12),
+    bg=NOIR2,
+    fg=BLANC,
+    insertbackground=BLANC,
+    relief="flat",
+    highlightbackground=NOIR3,
+    highlightthickness=1
 )
 
-entry_recherche.pack(fill="x", pady=3)
+entry_recherche.pack(fill="x", pady=3, ipady=6)
 
-
-btn_recherche = tk.Button(
+creer_bouton(
     gauche,
-    text="AFFICHER",
-    command=rechercher_voiture,
-    bg=BLEU2,
-    fg="white",
-    font=("Arial", 10, "bold"),
-    pady=7
-)
+    "AFFICHER",
+    rechercher_voiture,
+    VIOLET
+).pack(fill="x", pady=3)
 
-btn_recherche.pack(fill="x", pady=3)
-
-
-btn_tout = tk.Button(
+creer_bouton(
     gauche,
-    text="TOUT AFFICHER",
-    command=actualiser_historique,
-    bg="#647da7",
-    fg="white",
-    font=("Arial", 10, "bold"),
-    pady=7
-)
-
-btn_tout.pack(fill="x", pady=3)
+    "TOUT AFFICHER",
+    actualiser_historique,
+    ORANGE
+).pack(fill="x", pady=3)
 
 
 # =====================================
 # COLONNE DROITE : CAMERA
 # =====================================
 
-droite = tk.Frame(
-    cadre_central,
-    bg=GRIS
-)
+droite = tk.Frame(cadre_central, bg=NOIR)
 
 droite.pack(
     side="left",
@@ -901,7 +875,7 @@ droite.pack(
 label_camera_status = tk.Label(
     droite,
     text="CAMÉRA ARRÊTÉE",
-    bg=GRIS,
+    bg=NOIR,
     fg=ROUGE,
     font=("Arial", 12, "bold")
 )
@@ -912,8 +886,8 @@ label_camera_status.pack(anchor="w", pady=10)
 label_matricule = tk.Label(
     droite,
     text="Matricule lu : ---",
-    bg=VERT,
-    fg="white",
+    bg=NOIR2,
+    fg="#00D6B0",
     font=("Arial", 11, "bold"),
     pady=8
 )
@@ -923,9 +897,11 @@ label_matricule.pack(fill="x", pady=5)
 
 cadre_camera = tk.Frame(
     droite,
-    bg="#111827",
+    bg="#050505",
     bd=2,
-    relief="solid"
+    relief="solid",
+    highlightbackground=NOIR3,
+    highlightthickness=1
 )
 
 cadre_camera.pack(
@@ -937,8 +913,8 @@ cadre_camera.pack(
 label_camera = tk.Label(
     cadre_camera,
     text="Caméra arrêtée",
-    bg="#111827",
-    fg="white",
+    bg="#050505",
+    fg=BLANC,
     font=("Arial", 16, "bold")
 )
 
@@ -950,11 +926,13 @@ label_camera.pack(
 )
 
 
+# =====================================
 # BOUTONS CAMERA
+# =====================================
 
 cadre_boutons_camera = tk.Frame(
     droite,
-    bg=GRIS
+    bg=NOIR
 )
 
 cadre_boutons_camera.pack(
@@ -962,48 +940,37 @@ cadre_boutons_camera.pack(
     pady=8
 )
 
-tk.Button(
+creer_bouton(
     cadre_boutons_camera,
-    text="DÉMARRER LA CAMÉRA",
-    command=demarrer_camera,
-    bg=VERT,
-    fg="white",
-    font=("Arial", 9, "bold"),
-    pady=9
+    "DÉMARRER LA CAMÉRA",
+    demarrer_camera,
+    VERT
 ).pack(side="left", expand=True, fill="x", padx=3)
 
-
-tk.Button(
+creer_bouton(
     cadre_boutons_camera,
-    text="ARRÊTER LA CAMÉRA",
-    command=arreter_camera,
-    bg=ROUGE,
-    fg="white",
-    font=("Arial", 9, "bold"),
-    pady=9
+    "ARRÊTER LA CAMÉRA",
+    arreter_camera,
+    ROUGE
 ).pack(side="left", expand=True, fill="x", padx=3)
 
-
-tk.Button(
+creer_bouton(
     cadre_boutons_camera,
-    text="CAPTURER / LIRE",
-    command=capturer_plaque,
-    bg=BLEU2,
-    fg="white",
-    font=("Arial", 9, "bold"),
-    pady=9
+    "CAPTURER / LIRE",
+    capturer_plaque,
+    BLEU2
 ).pack(side="left", expand=True, fill="x", padx=3)
 
 
 # =====================================
-# HISTORIQUE COMPLET
+# HISTORIQUE
 # =====================================
 
 tk.Label(
     root,
     text="HISTORIQUE DES VÉHICULES",
-    bg=GRIS,
-    fg=BLEU,
+    bg=NOIR,
+    fg=BLANC,
     font=("Arial", 15, "bold")
 ).pack(anchor="w", padx=20, pady=(12, 5))
 
@@ -1045,17 +1012,14 @@ tableau.pack(
 
 
 # =====================================
-# BOUTON ACTUALISER
+# ACTUALISER
 # =====================================
 
-tk.Button(
+creer_bouton(
     root,
-    text="ACTUALISER HISTORIQUE",
-    command=actualiser_historique,
-    bg=BLEU2,
-    fg="white",
-    font=("Arial", 10, "bold"),
-    pady=8
+    "ACTUALISER HISTORIQUE",
+    actualiser_historique,
+    BLEU
 ).pack(pady=10)
 
 
@@ -1092,4 +1056,8 @@ else:
 
 
 root.mainloop()
+
+
+
+
 
